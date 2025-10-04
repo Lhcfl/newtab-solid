@@ -1,5 +1,4 @@
 import { CircularProgress } from "@suid/material";
-import type { Component } from "solid-js";
 import { Match, Switch } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
 import { getDisplayName } from "@/utils/bookmarks";

@@ -1,3 +1,4 @@
+import md from "@eslint/markdown";
 import solid from "eslint-plugin-solid/configs/typescript";
 import ts from "typescript-eslint";
 
@@ -12,4 +13,5 @@ export default [
       },
     },
   },
+  ...md.configs.recommended,
 ];
