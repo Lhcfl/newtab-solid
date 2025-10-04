@@ -1,14 +1,67 @@
-import { Typography } from "@suid/material";
+import { TextField, Typography } from "@suid/material";
 import { useQueryClient } from "@tanstack/solid-query";
-import { createEffect, For, onCleanup } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { createSwapy } from "swapy";
 import { getDisplayName } from "@/utils/bookmarks";
 import { TabList } from "./TabList";
 
+const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
+  const [editing, setEditing] = createSignal(false);
+  const [title, setTitle] = createSignal(props.node.title);
+
+  const queryClient = useQueryClient();
+
+  async function checkAndCommit() {
+    setEditing(false);
+    if (title() !== props.node.title) {
+      console.log("updating title from", props.node.title, "to", title());
+      await chrome.bookmarks.update(props.node.id, {
+        title: title(),
+      });
+      await queryClient.invalidateQueries();
+    }
+  }
+
+  return (
+    <Show
+      when={editing()}
+      fallback={
+        <Typography
+          variant="h3"
+          onclick={() => {
+            console.log("editing title");
+            setEditing(() => true);
+          }}
+        >
+          {getDisplayName(props.node)}
+        </Typography>
+      }
+    >
+      <TextField
+        inputRef={(el) => {
+          async function onClickOutside(e: MouseEvent) {
+            if (e.target !== el) {
+              document.removeEventListener("click", onClickOutside);
+              checkAndCommit();
+            }
+          }
+          document.addEventListener("click", onClickOutside);
+        }}
+        value={title()}
+        autoFocus
+        onChange={(e) => setTitle(e.currentTarget.value)}
+        onkeydown={(e) => {
+          if (e.key === "Enter") {
+            checkAndCommit();
+          }
+        }}
+      />
+    </Show>
+  );
+};
+
 export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   const folders = () => (props.node.children ?? []).filter((n) => n.children);
-
-  console.log(props.node);
 
   const queryClient = useQueryClient();
 
@@ -70,7 +123,7 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
 
   return (
     <div class="flex flex-col max-h-full">
-      <Typography variant="h3">{getDisplayName(props.node)}</Typography>
+      <TabTitle node={props.node} />
       <div
         class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0 flex flex-col [&::-webkit-scrollbar]:hidden"
         onwheel={(e) => {
