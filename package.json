@@ -1,0 +1,33 @@
+{
+  "name": "vite-template-solid",
+  "version": "0.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "serve": "vite preview"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "2.2.5",
+    "@suid/vite-plugin": "^0.4.1",
+    "@types/chrome": "^0.1.22",
+    "solid-devtools": "^0.34.3",
+    "typescript": "^5.9.2",
+    "unocss": "^66.5.1",
+    "vite": "npm:rolldown-vite@latest",
+    "vite-plugin-solid": "^2.11.8"
+  },
+  "dependencies": {
+    "@iconify-json/mingcute": "^1.2.5",
+    "@suid/material": "^0.19.0",
+    "@tanstack/solid-query": "^5.90.3",
+    "solid-js": "^1.9.9",
+    "solid-zustand": "^1.8.1",
+    "zustand": "^5.0.8"
+  },
+  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748"
+}

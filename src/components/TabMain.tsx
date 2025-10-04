@@ -1,0 +1,20 @@
+import { Typography } from "@suid/material";
+import { For } from "solid-js";
+import { TabList } from "./TabList";
+
+export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
+  const folders = () => (props.node.children ?? []).filter((n) => n.children);
+
+  console.log(props.node);
+
+  return (
+    <div class="flex flex-col max-h-full">
+      <Typography variant="h3">{props.node.title || "untitled"}</Typography>
+      <div class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0">
+        <div class="flex gap-4 w-fit h-full max-h-full">
+          <For each={folders()}>{(folder) => <TabList node={folder} />}</For>
+        </div>
+      </div>
+    </div>
+  );
+};
