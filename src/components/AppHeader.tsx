@@ -10,10 +10,11 @@ import { For, Show } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
 import type { BookmarkWithParent } from "@/types/bookmark";
 import { getDisplayName } from "@/utils/bookmarks";
+
 export const AppHeader = (props: {
   data: () => BookmarkWithParent | undefined;
 }) => {
-  const { data } = props;
+  const data = () => props.data();
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
 
   return (

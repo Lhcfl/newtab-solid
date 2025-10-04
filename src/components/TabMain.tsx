@@ -13,21 +13,18 @@ import type { BookmarkWithParent } from "@/types/bookmark";
 import { getDisplayName } from "@/utils/bookmarks";
 import { TabList } from "./TabList";
 
-const TabTitle = (props: {
-  node: Accessor<chrome.bookmarks.BookmarkTreeNode>;
-}) => {
-  const node = props.node;
+const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   const [editing, setEditing] = createSignal(false);
   const [title, setTitle] = createSignal("");
 
   const queryClient = useQueryClient();
 
   async function checkAndCommit() {
-    console.log("checkAndCommit", { title: title(), node: node() });
+    console.log("checkAndCommit", { title: title() });
     setEditing(false);
-    if (title() !== node().title) {
-      console.log("updating title from", node().title, "to", title());
-      await chrome.bookmarks.update(node().id, {
+    if (title() !== props.node.title) {
+      console.log("updating title from", props.node.title, "to", title());
+      await chrome.bookmarks.update(props.node.id, {
         title: title(),
       });
       await queryClient.invalidateQueries();
@@ -44,11 +41,11 @@ const TabTitle = (props: {
             e.stopPropagation();
             e.preventDefault();
             console.log("editing title");
-            setTitle(node().title);
+            setTitle(props.node.title);
             setEditing(true);
           }}
         >
-          {getDisplayName(node())}
+          {getDisplayName(props.node)}
         </Typography>
       }
     >
@@ -79,8 +76,7 @@ const TabTitle = (props: {
 };
 
 export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
-  const data = props.data;
-  const node = () => data().node;
+  const node = () => props.data().node;
   const folders = () => (node().children ?? []).filter((n) => n.children);
 
   const queryClient = useQueryClient();
@@ -143,10 +139,10 @@ export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
 
   return (
     <div class="flex flex-col max-h-full">
-      <TabTitle node={node} />
+      <TabTitle node={node()} />
       <div
         class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0 flex flex-col [&::-webkit-scrollbar]:hidden"
-        onwheel={(e) => {
+        onWheel={(e) => {
           e.currentTarget.scrollBy({ left: e.deltaY });
           e.preventDefault();
           e.stopPropagation();

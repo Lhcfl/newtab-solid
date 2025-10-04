@@ -42,7 +42,7 @@ export const TabList = (
           <div
             class="i-mingcute:dots-line p-2 absolute top-2 right-2 cursor-move w-6 h-6"
             data-swapy-handle
-          ></div>
+          />
         </Show>
         <h2 class="text-2xl">{getDisplayName(node())}</h2>
         <List class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" dense>
@@ -57,14 +57,14 @@ const TabListItem = (props: {
   item: Accessor<chrome.bookmarks.BookmarkTreeNode>;
 }) => {
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
-  const item = props.item;
+  const item = () => props.item();
 
   return (
     <Switch>
       <Match when={item().children}>
         <ListItemButton onClick={() => updateFolderId(item().id)}>
           <ListItemIcon>
-            <div class="i-mingcute:folder-2-line w-6! h-6!"></div>
+            <div class="i-mingcute:folder-2-line w-6! h-6!" />
           </ListItemIcon>
           <span>{item().title}</span>
         </ListItemButton>
@@ -73,7 +73,7 @@ const TabListItem = (props: {
         {(href) => (
           <ListItemButton component="a" href={href()}>
             <ListItemAvatar>
-              <Avatar class="w-6! h-6!" src={iconURL(href())}></Avatar>
+              <Avatar class="w-6! h-6!" src={iconURL(href())} />
             </ListItemAvatar>
             <span>{item().title || href()}</span>
           </ListItemButton>
