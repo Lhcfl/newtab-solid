@@ -23,6 +23,9 @@ importers:
       solid-zustand:
         specifier: ^1.8.1
         version: 1.8.1(solid-js@1.9.9)(zustand@5.0.8)
+      swapy:
+        specifier: ^1.0.5
+        version: 1.0.5
       zustand:
         specifier: ^5.0.8
         version: 5.0.8
@@ -1324,6 +1327,9 @@ packages:
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
+
+  swapy@1.0.5:
+    resolution: {integrity: sha512-XEzy5HCw7yESb7QajKTBJ+NA/BL0kAKlE7XhSMPZawF740X4ws/5CFtXRsVDQ+EztISC759a9+DJM9mxjz4hXg==}
 
   tinyexec@1.0.1:
     resolution: {integrity: sha512-5uC6DDlmeqiOwCPmK9jMSdOuZTh8bU39Ys6yidB+UTt5hfZUPGAypSgFRiEp+jbi9qH40BLDvy85jIU88wKSqw==}
@@ -2643,6 +2649,8 @@ snapshots:
       zustand: 5.0.8
 
   source-map-js@1.2.1: {}
+
+  swapy@1.0.5: {}
 
   tinyexec@1.0.1: {}
 

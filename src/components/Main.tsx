@@ -26,7 +26,7 @@ const recursivelyFetchParents = async (
 export const Main: Component = () => {
   const folderId = useCurrentFolder((state) => state.folderId);
 
-  const { data, isLoading, isError } = useQuerySignal(() => ({
+  const { data, isFetching, error } = useQuerySignal(() => ({
     queryKey: ["bookmarks", folderId()],
     queryFn: async () => {
       const nodes = await chrome.bookmarks.getSubTree(folderId() || "0");
@@ -46,12 +46,12 @@ export const Main: Component = () => {
       <div class="body-container flex-1 min-h-0 h-full py-4 px-8">
         <Switch>
           <Match when={data()}>{(data) => <TabMain {...data()} />}</Match>
-          <Match when={isLoading}>
+          <Match when={isFetching()}>
             <div class="w-full flex justify-center">
               <CircularProgress />
             </div>
           </Match>
-          <Match when={isError}>
+          <Match when={error()}>
             <div>Error loading bookmarks.</div>
           </Match>
         </Switch>

@@ -19,6 +19,8 @@ export function useQuerySignal<
     data: () => query.data,
     error: () => query.error,
     isLoading: () => query.isLoading,
+    isFetching: () => query.isFetching,
+    isPending: () => query.isPending,
     isError: () => query.isError,
   };
 }
