@@ -10,8 +10,15 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   return (
     <div class="flex flex-col max-h-full">
       <Typography variant="h3">{props.node.title || "untitled"}</Typography>
-      <div class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0">
-        <div class="flex gap-4 w-fit h-full max-h-full">
+      <div
+        class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0 flex flex-col [&::-webkit-scrollbar]:hidden"
+        onwheel={(e) => {
+          e.currentTarget.scrollBy({ left: e.deltaY });
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        <div class="track flex gap-4 h-full min-h-0 items-start w-max">
           <For each={folders()}>{(folder) => <TabList node={folder} />}</For>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { CircularProgress } from "@suid/material";
 import type { Component } from "solid-js";
 import { Match, Switch } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
+import { getDisplayName } from "@/utils/bookmarks";
 import { useQuerySignal } from "@/utils/use-query-signal";
 import { AppHeader } from "./AppHeader";
 import { TabMain } from "./TabMain";
@@ -33,6 +34,7 @@ export const Main: Component = () => {
         throw new Error("Folder not found");
       }
       const node = nodes[0];
+      window.document.title = getDisplayName(node);
       const parents = await recursivelyFetchParents(node);
       return { node, parents };
     },
