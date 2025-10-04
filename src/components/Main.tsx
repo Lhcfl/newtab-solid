@@ -33,6 +33,7 @@ export const Main = () => {
         throw new Error("Folder not found");
       }
       const node = nodes[0];
+      console.log(node);
       window.document.title = getDisplayName(node);
       const parents = await recursivelyFetchParents(node);
       return { node, parents };

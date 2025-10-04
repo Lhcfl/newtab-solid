@@ -1,9 +1,9 @@
 import { TextField, Typography } from "@suid/material";
-import { useQueryClient } from "@tanstack/solid-query";
 import {
   type Accessor,
   createEffect,
   createSignal,
+  For,
   Index,
   onCleanup,
   Show,
@@ -17,8 +17,6 @@ const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   const [editing, setEditing] = createSignal(false);
   const [title, setTitle] = createSignal("");
 
-  const queryClient = useQueryClient();
-
   async function checkAndCommit() {
     console.log("checkAndCommit", { title: title() });
     setEditing(false);
@@ -27,7 +25,6 @@ const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
       await chrome.bookmarks.update(props.node.id, {
         title: title(),
       });
-      await queryClient.invalidateQueries();
     }
   }
 
@@ -79,8 +76,6 @@ export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
   const node = () => props.data().node;
   const folders = () => (node().children ?? []).filter((n) => n.children);
 
-  const queryClient = useQueryClient();
-
   let swapy: ReturnType<typeof createSwapy> | undefined;
 
   async function onElemRef(elem: HTMLDivElement) {
@@ -115,7 +110,6 @@ export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
         await chrome.bookmarks
           .move(currentId, { index })
           .catch(() => window.location.reload());
-        await queryClient.invalidateQueries();
       }
       currentId = null;
       currentIndex = null;
@@ -152,11 +146,11 @@ export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
           class="track flex gap-4 h-full min-h-0 items-stretch w-max"
           ref={onElemRef}
         >
-          <Index each={folders()}>
+          <For each={folders()}>
             {(folder, index) => (
-              <TabList node={folder} data-swapy-slot={`${index}`} />
+              <TabList node={folder} data-swapy-slot={`${index()}`} />
             )}
-          </Index>
+          </For>
         </div>
       </div>
     </div>

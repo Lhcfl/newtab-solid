@@ -12,6 +12,27 @@ const theme = createTheme({
 
 const client = new QueryClient();
 
+async function invalidateAllBookmarks() {
+  await new Promise((r) => setTimeout(r, 100));
+  client.invalidateQueries();
+}
+
+chrome.bookmarks.onChanged.addListener(() => {
+  invalidateAllBookmarks();
+});
+chrome.bookmarks.onCreated.addListener(() => {
+  invalidateAllBookmarks();
+});
+chrome.bookmarks.onMoved.addListener(() => {
+  invalidateAllBookmarks();
+});
+chrome.bookmarks.onChildrenReordered.addListener(() => {
+  invalidateAllBookmarks();
+});
+chrome.bookmarks.onRemoved.addListener(() => {
+  invalidateAllBookmarks();
+});
+
 const App: Component = () => {
   return (
     <QueryClientProvider client={client}>

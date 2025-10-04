@@ -7,6 +7,7 @@ import {
 } from "@suid/material";
 import {
   type Accessor,
+  For,
   Index,
   type JSX,
   Match,
@@ -26,10 +27,11 @@ const iconURL = (href: string) => {
 
 export const TabList = (
   props: {
-    node: Accessor<chrome.bookmarks.BookmarkTreeNode>;
+    node: chrome.bookmarks.BookmarkTreeNode;
   } & JSX.HTMLAttributes<HTMLDivElement>,
 ) => {
-  const [{ node }, rest] = splitProps(props, ["node"]);
+  const [nodep, rest] = splitProps(props, ["node"]);
+  const node = () => nodep.node;
   const items = () => node().children ?? [];
   return (
     <div class="max-h-full" {...rest}>
@@ -45,36 +47,33 @@ export const TabList = (
         </Show>
         <h2 class="text-2xl">{getDisplayName(node())}</h2>
         <List class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden" dense>
-          <Index each={items()}>{(item) => <TabListItem item={item} />}</Index>
+          <For each={items()}>{(item) => <TabListItem item={item} />}</For>
         </List>
       </div>
     </div>
   );
 };
 
-const TabListItem = (props: {
-  item: Accessor<chrome.bookmarks.BookmarkTreeNode>;
-}) => {
+const TabListItem = (props: { item: chrome.bookmarks.BookmarkTreeNode }) => {
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
-  const item = () => props.item();
 
   return (
     <Switch>
-      <Match when={item().children}>
-        <ListItemButton onClick={() => updateFolderId(item().id)}>
+      <Match when={props.item.children}>
+        <ListItemButton onClick={() => updateFolderId(props.item.id)}>
           <ListItemIcon>
             <div class="i-mingcute:folder-2-line w-6! h-6!" />
           </ListItemIcon>
-          <span>{item().title}</span>
+          <span>{props.item.title}</span>
         </ListItemButton>
       </Match>
-      <Match when={item().url}>
+      <Match when={props.item.url}>
         {(href) => (
           <ListItemButton component="a" href={href()}>
             <ListItemAvatar>
               <Avatar class="w-6! h-6!" src={iconURL(href())} />
             </ListItemAvatar>
-            <span>{item().title || href()}</span>
+            <span>{props.item.title || href()}</span>
           </ListItemButton>
         )}
       </Match>
