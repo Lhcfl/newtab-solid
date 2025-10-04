@@ -8,15 +8,12 @@ import {
 } from "@suid/material";
 import { For, Show } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
+import type { BookmarkWithParent } from "@/types/bookmark";
 import { getDisplayName } from "@/utils/bookmarks";
 export const AppHeader = (props: {
-  data:
-    | {
-        node: chrome.bookmarks.BookmarkTreeNode;
-        parents: chrome.bookmarks.BookmarkTreeNode[];
-      }
-    | undefined;
+  data: () => BookmarkWithParent | undefined;
 }) => {
+  const { data } = props;
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
 
   return (
@@ -32,7 +29,7 @@ export const AppHeader = (props: {
           <div class="i-mingcute:menu-line" />
         </IconButton>
         <Typography variant="h6" component="div" class="flex-grow-1">
-          <Show when={props.data} fallback={"Loading..."}>
+          <Show when={data()} fallback={"Loading..."}>
             {(data) => (
               <Breadcrumbs aria-label="breadcrumb">
                 <For each={data().parents}>

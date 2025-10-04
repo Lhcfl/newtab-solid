@@ -1,21 +1,33 @@
 import { TextField, Typography } from "@suid/material";
 import { useQueryClient } from "@tanstack/solid-query";
-import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  Index,
+  onCleanup,
+  Show,
+} from "solid-js";
 import { createSwapy } from "swapy";
+import type { BookmarkWithParent } from "@/types/bookmark";
 import { getDisplayName } from "@/utils/bookmarks";
 import { TabList } from "./TabList";
 
-const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
+const TabTitle = (props: {
+  node: Accessor<chrome.bookmarks.BookmarkTreeNode>;
+}) => {
+  const node = props.node;
   const [editing, setEditing] = createSignal(false);
-  const [title, setTitle] = createSignal(props.node.title);
+  const [title, setTitle] = createSignal("");
 
   const queryClient = useQueryClient();
 
   async function checkAndCommit() {
+    console.log("checkAndCommit", { title: title(), node: node() });
     setEditing(false);
-    if (title() !== props.node.title) {
-      console.log("updating title from", props.node.title, "to", title());
-      await chrome.bookmarks.update(props.node.id, {
+    if (title() !== node().title) {
+      console.log("updating title from", node().title, "to", title());
+      await chrome.bookmarks.update(node().id, {
         title: title(),
       });
       await queryClient.invalidateQueries();
@@ -28,12 +40,15 @@ const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
       fallback={
         <Typography
           variant="h3"
-          onclick={() => {
+          onclick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
             console.log("editing title");
-            setEditing(() => true);
+            setTitle(node().title);
+            setEditing(true);
           }}
         >
-          {getDisplayName(props.node)}
+          {getDisplayName(node())}
         </Typography>
       }
     >
@@ -41,10 +56,13 @@ const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
         inputRef={(el) => {
           async function onClickOutside(e: MouseEvent) {
             if (e.target !== el) {
-              document.removeEventListener("click", onClickOutside);
               checkAndCommit();
             }
           }
+          onCleanup(() => {
+            console.log("cleanup click listener");
+            document.removeEventListener("click", onClickOutside);
+          });
           document.addEventListener("click", onClickOutside);
         }}
         value={title()}
@@ -60,8 +78,10 @@ const TabTitle = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   );
 };
 
-export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
-  const folders = () => (props.node.children ?? []).filter((n) => n.children);
+export const TabMain = (props: { data: Accessor<BookmarkWithParent> }) => {
+  const data = props.data;
+  const node = () => data().node;
+  const folders = () => (node().children ?? []).filter((n) => n.children);
 
   const queryClient = useQueryClient();
 
@@ -76,7 +96,7 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
       swapy.destroy();
     }
     swapy = createSwapy(elem, {
-      enabled: props.node.id !== "0",
+      enabled: node().id !== "0",
     });
     let currentId: string | null = null;
     let currentIndex: number | null = null;
@@ -107,8 +127,8 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
   }
 
   createEffect(() => {
-    console.log("TabMain props change - effect", props.node.id);
-    const shouldEnable = props.node.id !== "0";
+    console.log("TabMain props change - effect", node().id);
+    const shouldEnable = node().id !== "0";
     if (swapy) {
       swapy.enable(shouldEnable);
       swapy.update();
@@ -123,7 +143,7 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
 
   return (
     <div class="flex flex-col max-h-full">
-      <TabTitle node={props.node} />
+      <TabTitle node={node} />
       <div
         class="horizontal-scroller overflow-y-hidden overflow-x-auto flex-1 min-h-0 flex flex-col [&::-webkit-scrollbar]:hidden"
         onwheel={(e) => {
@@ -136,11 +156,11 @@ export const TabMain = (props: { node: chrome.bookmarks.BookmarkTreeNode }) => {
           class="track flex gap-4 h-full min-h-0 items-stretch w-max"
           ref={onElemRef}
         >
-          <For each={folders()}>
+          <Index each={folders()}>
             {(folder, index) => (
-              <TabList node={folder} data-swapy-slot={`${index()}`} />
+              <TabList node={folder} data-swapy-slot={`${index}`} />
             )}
-          </For>
+          </Index>
         </div>
       </div>
     </div>

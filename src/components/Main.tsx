@@ -23,7 +23,7 @@ const recursivelyFetchParents = async (
   }
 };
 
-export const Main: Component = () => {
+export const Main = () => {
   const folderId = useCurrentFolder((state) => state.folderId);
 
   const { data, isFetching, error } = useQuerySignal(() => ({
@@ -42,10 +42,10 @@ export const Main: Component = () => {
 
   return (
     <div class="w-screen h-screen flex flex-col overflow-hidden">
-      <AppHeader data={data()} />
+      <AppHeader data={data} />
       <div class="body-container flex-1 min-h-0 h-full py-4 px-8">
         <Switch>
-          <Match when={data()}>{(data) => <TabMain {...data()} />}</Match>
+          <Match when={data()}>{(data) => <TabMain data={data} />}</Match>
           <Match when={isFetching()}>
             <div class="w-full flex justify-center">
               <CircularProgress />
