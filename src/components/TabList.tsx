@@ -1,6 +1,10 @@
 import {
   Avatar,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   List,
   ListItem,
@@ -12,9 +16,11 @@ import {
   ListSubheader,
   Menu,
   MenuItem,
+  TextField,
 } from "@suid/material";
 import {
   type Accessor,
+  createEffect,
   createSignal,
   For,
   Index,
@@ -60,6 +66,7 @@ const TabListItem = (props: { item: chrome.bookmarks.BookmarkTreeNode }) => {
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
   const [anchorEl, setAnchorEl] = createSignal<null | HTMLElement>(null);
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const [editOpen, setEditOpen] = createSignal(false);
 
   function openMenu(el: HTMLElement) {
     setAnchorEl(el);
@@ -105,6 +112,12 @@ const TabListItem = (props: { item: chrome.bookmarks.BookmarkTreeNode }) => {
       </Switch>
       <Menu anchorEl={anchorEl()} onClose={closeMenu} open={menuOpen()}>
         <ListSubheader>{getDisplayName(props.item)}</ListSubheader>
+        <MenuItem onClick={() => setEditOpen(true)}>
+          <ListItemIcon>
+            <div class="i-mingcute:edit-2-line" />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
         <MenuItem onClick={() => chrome.bookmarks.remove(props.item.id)}>
           <ListItemIcon>
             <div class="i-mingcute:delete-2-line text-red" />
@@ -112,6 +125,77 @@ const TabListItem = (props: { item: chrome.bookmarks.BookmarkTreeNode }) => {
           <ListItemText class="text-red">Delete</ListItemText>
         </MenuItem>
       </Menu>
+      <ItemEditDialog
+        node={props.item}
+        open={editOpen()}
+        onClose={() => setEditOpen(false)}
+      />
     </ListItem>
+  );
+};
+
+const ItemEditDialog = (props: {
+  node: chrome.bookmarks.BookmarkTreeNode;
+  open: boolean;
+  onClose: () => void;
+}) => {
+  const [title, setTitle] = createSignal("");
+  const [url, setUrl] = createSignal("");
+
+  createEffect(() => {
+    if (props.open) {
+      setTitle(props.node.title);
+      setUrl(props.node.url || "");
+    }
+  });
+
+  async function save() {
+    await chrome.bookmarks.update(props.node.id, {
+      title: title(),
+      url: url(),
+    });
+    props.onClose();
+  }
+
+  return (
+    <Dialog open={props.open} onClose={props.onClose}>
+      <DialogTitle>Edit Bookmark</DialogTitle>
+      <DialogContent>
+        <form
+          novalidate
+          autocomplete="off"
+          class="flex flex-col gap-4 mt-2 w-120"
+        >
+          <TextField
+            required
+            label="Label"
+            value={title()}
+            onChange={(e) => setTitle(e.currentTarget.value)}
+          />
+          <TextField
+            required
+            label="URL"
+            value={url()}
+            onChange={(e) => setUrl(e.currentTarget.value)}
+          />
+        </form>
+      </DialogContent>
+      <DialogActions>
+        <Button
+          color="secondary"
+          onClick={props.onClose}
+          startIcon={<div class="i-mingcute:close-line" />}
+        >
+          Cancel
+        </Button>
+        <Button
+          color="primary"
+          onClick={save}
+          startIcon={<div class="i-mingcute:check-line" />}
+        >
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
