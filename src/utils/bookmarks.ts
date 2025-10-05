@@ -10,4 +10,4 @@ export function iconURL(href: string) {
   url.searchParams.set("pageUrl", href);
   url.searchParams.set("size", "32");
   return url.toString();
-};
+}

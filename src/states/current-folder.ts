@@ -5,7 +5,7 @@ interface CurrentFolderState {
   updateFolderId: (id: string | null) => void;
 }
 
-export const useCurrentFolder = createWithSignal<CurrentFolderState>(set => ({
+export const useCurrentFolder = createWithSignal<CurrentFolderState>((set) => ({
   folderId: localStorage.getItem("currentFolderId"),
   updateFolderId: (id: string | null) => {
     set({ folderId: id });
@@ -14,5 +14,5 @@ export const useCurrentFolder = createWithSignal<CurrentFolderState>(set => ({
     } else {
       localStorage.setItem("currentFolderId", id);
     }
-  }
-}))
+  },
+}));
