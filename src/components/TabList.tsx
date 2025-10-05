@@ -1,12 +1,21 @@
 import {
   Avatar,
+  Button,
+  IconButton,
   List,
+  ListItem,
   ListItemAvatar,
   ListItemButton,
   ListItemIcon,
+  ListItemSecondaryAction,
+  ListItemText,
+  ListSubheader,
+  Menu,
+  MenuItem,
 } from "@suid/material";
 import {
   type Accessor,
+  createSignal,
   For,
   Index,
   type JSX,
@@ -49,27 +58,60 @@ export const TabList = (
 
 const TabListItem = (props: { item: chrome.bookmarks.BookmarkTreeNode }) => {
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
+  const [anchorEl, setAnchorEl] = createSignal<null | HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = createSignal(false);
+
+  function openMenu(el: HTMLElement) {
+    setAnchorEl(el);
+    setMenuOpen(true);
+  }
+
+  function closeMenu() {
+    setAnchorEl(null);
+    setMenuOpen(false);
+  }
 
   return (
-    <Switch>
-      <Match when={props.item.children}>
-        <ListItemButton onClick={() => updateFolderId(props.item.id)}>
-          <ListItemIcon>
-            <div class="i-mingcute:folder-2-line w-6! h-6!" />
-          </ListItemIcon>
-          <span>{props.item.title}</span>
-        </ListItemButton>
-      </Match>
-      <Match when={props.item.url}>
-        {(href) => (
-          <ListItemButton component="a" href={href()}>
-            <ListItemAvatar>
-              <Avatar class="w-6! h-6!" src={iconURL(href())} />
-            </ListItemAvatar>
-            <span>{props.item.title || href()}</span>
+    <ListItem disablePadding class="group">
+      <Switch>
+        <Match when={props.item.children}>
+          <ListItemButton onClick={() => updateFolderId(props.item.id)}>
+            <ListItemIcon>
+              <div class="i-mingcute:folder-2-line w-6! h-6!" />
+            </ListItemIcon>
+            <span>{props.item.title}</span>
           </ListItemButton>
-        )}
-      </Match>
-    </Switch>
+        </Match>
+        <Match when={props.item.url}>
+          {(href) => (
+            <>
+              <ListItemButton component="a" href={href()}>
+                <ListItemAvatar>
+                  <Avatar class="w-6! h-6!" src={iconURL(href())} />
+                </ListItemAvatar>
+                <span>{props.item.title || href()}</span>
+              </ListItemButton>
+              <ListItemSecondaryAction>
+                <IconButton
+                  class="opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={(e) => openMenu(e.currentTarget)}
+                >
+                  <div class="i-mingcute:more-2-line" />
+                </IconButton>
+              </ListItemSecondaryAction>
+            </>
+          )}
+        </Match>
+      </Switch>
+      <Menu anchorEl={anchorEl()} onClose={closeMenu} open={menuOpen()}>
+        <ListSubheader>{getDisplayName(props.item)}</ListSubheader>
+        <MenuItem onClick={() => chrome.bookmarks.remove(props.item.id)}>
+          <ListItemIcon>
+            <div class="i-mingcute:delete-2-line text-red" />
+          </ListItemIcon>
+          <ListItemText class="text-red">Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+    </ListItem>
   );
 };
