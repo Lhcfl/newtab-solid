@@ -16,14 +16,7 @@ import {
   splitProps,
 } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
-import { getDisplayName } from "@/utils/bookmarks";
-
-const iconURL = (href: string) => {
-  const url = new URL(chrome.runtime.getURL("/_favicon/"));
-  url.searchParams.set("pageUrl", href);
-  url.searchParams.set("size", "32");
-  return url.toString();
-};
+import { getDisplayName, iconURL } from "@/utils/bookmarks";
 
 export const TabList = (
   props: {

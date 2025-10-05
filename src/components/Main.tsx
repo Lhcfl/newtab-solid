@@ -1,9 +1,10 @@
 import { CircularProgress } from "@suid/material";
-import { Match, Switch } from "solid-js";
+import { createSignal, Match, Switch } from "solid-js";
 import { useCurrentFolder } from "@/states/current-folder";
 import { getDisplayName } from "@/utils/bookmarks";
 import { useQuerySignal } from "@/utils/use-query-signal";
 import { AppHeader } from "./AppHeader";
+import { Sidebar } from "./Sidebar";
 import { TabMain } from "./TabMain";
 
 const recursivelyFetchParents = async (
@@ -24,6 +25,7 @@ const recursivelyFetchParents = async (
 
 export const Main = () => {
   const folderId = useCurrentFolder((state) => state.folderId);
+  const [sidebarOpen, setSidebarOpen] = createSignal(false);
 
   const { data, isFetching, error } = useQuerySignal(() => ({
     queryKey: ["bookmarks", folderId()],
@@ -41,21 +43,31 @@ export const Main = () => {
   }));
 
   return (
-    <div class="w-screen h-screen flex flex-col overflow-hidden">
-      <AppHeader data={data} />
-      <div class="body-container flex-1 min-h-0 h-full py-4 px-8">
-        <Switch>
-          <Match when={data()}>{(data) => <TabMain data={data} />}</Match>
-          <Match when={isFetching()}>
-            <div class="w-full flex justify-center">
-              <CircularProgress />
-            </div>
-          </Match>
-          <Match when={error()}>
-            <div>Error loading bookmarks.</div>
-          </Match>
-        </Switch>
+    <>
+      <div
+        class="w-screen h-screen flex flex-col overflow-hidden transition-all"
+        classList={{ "pl-80": sidebarOpen() }}
+      >
+        <AppHeader
+          data={data}
+          sidebarOpen={sidebarOpen()}
+          setSidebarOpen={setSidebarOpen}
+        />
+        <div class="body-container flex-1 min-h-0 h-full py-4 px-8">
+          <Switch>
+            <Match when={data()}>{(data) => <TabMain data={data} />}</Match>
+            <Match when={isFetching()}>
+              <div class="w-full flex justify-center">
+                <CircularProgress />
+              </div>
+            </Match>
+            <Match when={error()}>
+              <div>Error loading bookmarks.</div>
+            </Match>
+          </Switch>
+        </div>
       </div>
-    </div>
+      <Sidebar open={sidebarOpen()} setOpen={setSidebarOpen} />
+    </>
   );
 };

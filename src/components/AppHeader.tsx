@@ -13,6 +13,8 @@ import { getDisplayName } from "@/utils/bookmarks";
 
 export const AppHeader = (props: {
   data: () => BookmarkWithParent | undefined;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
 }) => {
   const data = () => props.data();
   const updateFolderId = useCurrentFolder((state) => state.updateFolderId);
@@ -26,8 +28,14 @@ export const AppHeader = (props: {
           edge="start"
           color="inherit"
           aria-label="menu"
+          onClick={() => props.setSidebarOpen(!props.sidebarOpen)}
         >
-          <div class="i-mingcute:menu-line" />
+          <Show
+            when={props.sidebarOpen}
+            fallback={<div class="i-mingcute:menu-line" />}
+          >
+            <div class="i-mingcute:left-line animate-rotate-in animate-duration-200" />
+          </Show>
         </IconButton>
         <Typography variant="h6" component="div" class="flex-grow-1">
           <Show when={data()} fallback={"Loading..."}>
